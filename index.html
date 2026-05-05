@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hobbies Puzzle - 3rd Grade</title>
+<style>
+body { font-family: 'Arial', sans-serif; background-color: #f0f8ff; text-align: center; margin: 0; padding: 20px; }
+h1 { color: #2c3e50; }
+#game-container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+.sentence-area { margin-bottom: 20px; padding: 15px; border: 2px dashed #ccc; border-radius: 10px; min-height: 80px; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; }
+.pieces-pool { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 20px; padding: 20px; background: #eee; border-radius: 10px; }
+
+.icon { font-size: 50px; margin-bottom: 10px; }
+
+.piece {
+  padding: 15px 25px;
+  border: 2px solid #333;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1.2rem;
+  color: black;
+  user-select: none;
+  transition: all 0.2s ease;
+}
+
+/* Glow effect when correct */
+.correct-glow {
+  box-shadow: 0 0 15px 5px rgba(0,255,0,0.6);
+  transform: scale(1.05);
+}
+
+/* Colors */
+.subject { background-color: #ffff00; }
+.like { background-color: #90ee90; }
+.dislike { background-color: #ffcccb; }
+.verb { background-color: #add8e6; }
+.object { background-color: #ffb347; }
+
+button { margin-top: 20px; padding: 10px 25px; font-size: 1rem; cursor: pointer; background: #2ecc71; color: white; border: none; border-radius: 5px; }
+#message { margin-top: 15px; font-weight: bold; font-size: 1.2rem; }
+</style>
+</head>
+<body>
+
+<h1>🧩 Hobby Puzzle Challenge</h1>
+<p>Tap or drag the words to build the correct sentence!</p>
+
+<div id="game-container">
+    <div id="sentence-counter">Sentence 1 of 8</div>
+    <div id="icon" class="icon"></div>
+    <div class="sentence-area" id="drop-zone"></div>
+    <div class="pieces-pool" id="pool"></div>
+
+    <div id="message"></div>
+    <button onclick="checkSentence()">Check</button>
+</div>
+
+<script>
+const sentences = [
+    { icon:"🏃", pieces: [{t:"I", c:"subject"}, {t:"like", c:"like"}, {t:"doing", c:"verb"}, {t:"exercise.", c:"object"}] },
+    { icon:"🌳", pieces: [{t:"I", c:"subject"}, {t:"like", c:"like"}, {t:"going", c:"verb"}, {t:"to the park.", c:"object"}] },
+    { icon:"🎵", pieces: [{t:"I", c:"subject"}, {t:"like", c:"like"}, {t:"listening", c:"verb"}, {t:"to music.", c:"object"}] },
+    { icon:"📚", pieces: [{t:"I", c:"subject"}, {t:"like", c:"like"}, {t:"reading", c:"verb"}, {t:"comic books.", c:"object"}] },
+    { icon:"🎶", pieces: [{t:"I", c:"subject"}, {t:"don’t like", c:"dislike"}, {t:"playing", c:"verb"}, {t:"the recorder.", c:"object"}] },
+    { icon:"🛼", pieces: [{t:"I", c:"subject"}, {t:"don’t like", c:"dislike"}, {t:"rollerblading.", c:"verb"}] },
+    { icon:"💻", pieces: [{t:"I", c:"subject"}, {t:"don’t like", c:"dislike"}, {t:"using", c:"verb"}, {t:"the internet.", c:"object"}] },
+    { icon:"📺", pieces: [{t:"I", c:"subject"}, {t:"don’t like", c:"dislike"}, {t:"watching", c:"verb"}, {t:"TV.", c:"object"}] }
+];
+
+let currentLevel = 0;
+let selected = null;
+
+function loadLevel() {
+    const pool = document.getElementById('pool');
+    const dropZone = document.getElementById('drop-zone');
+    const counter = document.getElementById('sentence-counter');
+    const msg = document.getElementById('message');
+    const icon = document.getElementById('icon');
+    
+    pool.innerHTML = '';
+    dropZone.innerHTML = '';
+    msg.innerText = '';
+
+    counter.innerText = `Sentence ${currentLevel + 1} of ${sentences.length}`;
+    icon.innerText = sentences[currentLevel].icon;
+
+    let shuffled = [...sentences[currentLevel].pieces].sort(() => Math.random() - 0.5);
+
+    shuffled.forEach((p, index) => {
+        let div = document.createElement('div');
+        div.className = `piece ${p.c}`;
+        div.innerText = p.t;
+
+        // TOUCH + CLICK SUPPORT
+        div.addEventListener('click', () => movePiece(div));
+
+        pool.appendChild(div);
+    });
+}
+
+function movePiece(piece) {
+    const dropZone = document.getElementById('drop-zone');
+    const pool = document.getElementById('pool');
+
+    if (piece.parentElement === pool) {
+        dropZone.appendChild(piece);
+    } else {
+        pool.appendChild(piece);
+    }
+}
+
+function checkSentence() {
+    const dropZonePieces = document.getElementById('drop-zone').children;
+    const correctOrder = sentences[currentLevel].pieces.map(p => p.t).join(' ');
+    let userOrder = Array.from(dropZonePieces).map(p => p.innerText).join(' ');
+
+    if (userOrder === correctOrder) {
+        document.getElementById('message').innerText = "Great job! 🌟";
+        document.getElementById('message').style.color = "green";
+
+        // Glow effect
+        Array.from(dropZonePieces).forEach(p => {
+            p.classList.add('correct-glow');
+        });
+
+        setTimeout(() => {
+            currentLevel++;
+            if (currentLevel < sentences.length) loadLevel();
+            else alert("You finished the game! Well done!");
+        }, 1200);
+    } else {
+        document.getElementById('message').innerText = "Try again... 🤔";
+        document.getElementById('message').style.color = "red";
+    }
+}
+
+loadLevel();
+</script>
+
+</body>
+</html>
